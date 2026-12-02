@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 110;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXContainerItemProxy section */
@@ -51,13 +51,17 @@
 /* Begin PBXFrameworksBuildPhase section */
 		A718FD7A30633AB100E267CC /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A718FD9430633AC000E267CC /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -93,6 +97,8 @@
 			);
 			buildRules = (
 			);
+			dependencies = (
+			);
 			fileSystemSynchronizedGroups = (
 				A718FD7F30633AB100E267CC /* Native Aerials */,
 			);
@@ -115,8 +121,8 @@
 				A718FD9730633AC000E267CC /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A718FD9030633AC000E267CC /* Tests */,
 				A718FD7F30633AB100E267CC /* Native Aerials */,
+				A718FD9030633AC000E267CC /* Tests */,
 			);
 			name = "Native Aerials Tests";
 			productName = "Native Aerials Tests";
@@ -130,14 +136,14 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
-				LastUpgradeCheck = 2700;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
 				TargetAttributes = {
 					A718FD7C30633AB100E267CC = {
-						CreatedOnToolsVersion = 27.0;
+						CreatedOnToolsVersion = 26.6;
 					};
 					A718FD9130633AC000E267CC = {
-						CreatedOnToolsVersion = 27.0;
+						CreatedOnToolsVersion = 26.6;
 					};
 				};
 			};
@@ -164,26 +170,34 @@
 /* Begin PBXResourcesBuildPhase section */
 		A718FD7B30633AB100E267CC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A718FD9530633AC000E267CC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A718FD7930633AB100E267CC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A718FD9330633AC000E267CC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -196,7 +210,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		A718FD8630633AB900E267CC /* Debug configuration for PBXProject "Native Aerials" */ = {
+		A718FD8630633AB900E267CC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -249,7 +263,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -259,7 +273,7 @@
 			};
 			name = Debug;
 		};
-		A718FD8730633AB900E267CC /* Release configuration for PBXProject "Native Aerials" */ = {
+		A718FD8730633AB900E267CC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -306,7 +320,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -314,15 +328,17 @@
 			};
 			name = Release;
 		};
-		A718FD8930633AB900E267CC /* Debug configuration for PBXNativeTarget "Native Aerials" */ = {
+		A718FD8930633AB900E267CC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_SKIP_APP_STORE_DEPLOYMENT = YES;
 				AUTOMATION_APPLE_EVENTS = NO;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = DYSJFTC7ZJ;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -340,9 +356,9 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0.2;
-				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.native-aerials";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.jasln.native-aerials";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES = NO;
 				RUNTIME_EXCEPTION_ALLOW_JIT = NO;
@@ -357,16 +373,18 @@
 			};
 			name = Debug;
 		};
-		A718FD8A30633AB900E267CC /* Release configuration for PBXNativeTarget "Native Aerials" */ = {
+		A718FD8A30633AB900E267CC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_SKIP_APP_STORE_DEPLOYMENT = YES;
 				AUTOMATION_APPLE_EVENTS = NO;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = DYSJFTC7ZJ;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -384,9 +402,9 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0.2;
-				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.native-aerials";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.jasln.native-aerials";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES = NO;
 				RUNTIME_EXCEPTION_ALLOW_JIT = NO;
@@ -401,12 +419,12 @@
 			};
 			name = Release;
 		};
-		A718FD9A30633AC000E267CC /* Debug configuration for PBXNativeTarget "Native Aerials Tests" */ = {
+		A718FD9A30633AC000E267CC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.native-aerials.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -417,12 +435,12 @@
 			};
 			name = Debug;
 		};
-		A718FD9B30633AC000E267CC /* Release configuration for PBXNativeTarget "Native Aerials Tests" */ = {
+		A718FD9B30633AC000E267CC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.native-aerials.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -439,29 +457,31 @@
 		A718FD7830633AB000E267CC /* Build configuration list for PBXProject "Native Aerials" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A718FD8630633AB900E267CC /* Debug configuration for PBXProject "Native Aerials" */,
-				A718FD8730633AB900E267CC /* Release configuration for PBXProject "Native Aerials" */,
+				A718FD8630633AB900E267CC /* Debug */,
+				A718FD8730633AB900E267CC /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		A718FD8830633AB900E267CC /* Build configuration list for PBXNativeTarget "Native Aerials" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A718FD8930633AB900E267CC /* Debug configuration for PBXNativeTarget "Native Aerials" */,
-				A718FD8A30633AB900E267CC /* Release configuration for PBXNativeTarget "Native Aerials" */,
+				A718FD8930633AB900E267CC /* Debug */,
+				A718FD8A30633AB900E267CC /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		A718FD9930633AC000E267CC /* Build configuration list for PBXNativeTarget "Native Aerials Tests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A718FD9A30633AC000E267CC /* Debug configuration for PBXNativeTarget "Native Aerials Tests" */,
-				A718FD9B30633AC000E267CC /* Release configuration for PBXNativeTarget "Native Aerials Tests" */,
+				A718FD9A30633AC000E267CC /* Debug */,
+				A718FD9B30633AC000E267CC /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
 	rootObject = A718FD7530633AB000E267CC /* Project object */;
-	validationLevel = 1;
 }

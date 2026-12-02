@@ -83,6 +83,21 @@ extension AppModel {
 		engine?.open(pane)
 	}
 
+	func updateSchedule(_ config: ScheduleConfig) {
+		guard state.isReady, !state.isWorking else {
+			return
+		}
+		state.message = nil
+		launch {
+			switch await self.perform({ try $0.updateScheduleConfig(config) }) {
+			case .success(let report):
+				self.state.message = PanelState.message(after: report)
+			case .failure(let error):
+				self.state.message = PanelState.message(for: error)
+			}
+		}
+	}
+
 	func launchSelect(_ choice: AerialChoice) {
 		launch {
 			let result = await self.perform { try $0.select(choice) }

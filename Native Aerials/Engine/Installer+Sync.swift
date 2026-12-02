@@ -16,6 +16,9 @@ nonisolated struct SyncOutcome: Sendable {
 
 nonisolated extension Installer {
 	func sync(selecting choice: AerialChoice? = nil) throws -> SyncOutcome {
+		if isScheduledMode {
+			return try syncScheduled(selecting: choice)
+		}
 		guard installation() == .enabled else {
 			return SyncOutcome(result: .notOn)
 		}
@@ -31,7 +34,7 @@ nonisolated extension Installer {
 			return SyncOutcome(result: .deferred)
 		}
 		if isDownloadInFlight() {
-			log.note("a video is downloading; syncing after it finishes so the download isn't interrupted")
+			log.note("a video is downloading; syncing after it finishes so the download isn't interrupted", persistent: true)
 			return SyncOutcome(result: .deferred, missingAssetIDs: plan.missingAssetIDs)
 		}
 		if try stepsAside(for: plan) {
@@ -65,8 +68,14 @@ nonisolated extension Installer {
 		return state?.osBuild == SystemInfo.buildVersion && state?.bundledDigest == SystemInfo.sha256(of: locations.bundledCatalog)
 	}
 
-	func isDownloadInFlight() -> Bool {
-		!DownloadActivity.inFlightIDs(at: locations.downloadActivityFile).isEmpty
+	func isDownloadInFlight(probeSystemLog: Bool = false) -> Bool {
+		if !DownloadActivity.inFlightIDs(at: locations.downloadActivityFile).isEmpty {
+			return true
+		}
+		guard probeSystemLog, locations.dryRun == nil else {
+			return false
+		}
+		return !DownloadMonitor.recentInFlightIDs().isEmpty
 	}
 
 	func ensureNoDownloadInFlight() throws {

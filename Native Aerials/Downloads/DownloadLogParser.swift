@@ -52,7 +52,7 @@ nonisolated struct DownloadLogParser {
 			learnedCodes[id] = code
 			return [.update(configuration: code, .started(assetID: id))]
 		}
-		if message.hasPrefix("Completing download of: assetID(") || message.hasPrefix("Error downloading representative asset ") {
+		if (message.hasPrefix("Completing download of: ") && message.contains("failed with error")) || message.hasPrefix("Error downloading representative asset ") {
 			guard let code = assetCode(in: message), let failure = message.firstMatch(of: errorCode).flatMap({ Int($0.output.1) }) else {
 				return []
 			}

@@ -2,7 +2,7 @@ import Foundation
 import os
 
 nonisolated final class Log: @unchecked Sendable {
-	private static let system = Logger(subsystem: "dev.hloth.native-aerials", category: "engine")
+	private static let system = Logger(subsystem: AgentJob.bundleIdentifier, category: "engine")
 	private static let warnedOnce = OSAllocatedUnfairLock(initialState: Set<String>())
 
 	private let lock = NSLock()
@@ -17,10 +17,14 @@ nonisolated final class Log: @unchecked Sendable {
 		lock.withLock { storedNotices }
 	}
 
-	func note(_ line: String, notice: String? = nil) {
+	func note(_ line: String, notice: String? = nil, persistent: Bool = false) {
 		record(notice)
 		if !line.isEmpty {
-			Self.system.info("\(line, privacy: .public)")
+			if persistent {
+				Self.system.notice("\(line, privacy: .public)")
+			} else {
+				Self.system.info("\(line, privacy: .public)")
+			}
 		}
 		if echoes {
 			print(line)

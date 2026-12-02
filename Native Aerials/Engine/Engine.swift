@@ -15,7 +15,7 @@ nonisolated struct EngineReport: Sendable {
 }
 
 nonisolated struct Engine: Sendable {
-	private static let queue = DispatchQueue(label: "dev.hloth.native-aerials.engine", qos: .userInitiated)
+	private static let queue = DispatchQueue(label: "\(AgentJob.bundleIdentifier).engine", qos: .userInitiated)
 
 	let locations: Locations
 
@@ -85,6 +85,13 @@ nonisolated struct Engine: Sendable {
 	func removeDownload(of choice: AerialChoice, keeping pinned: Set<String>) throws -> EngineReport {
 		try perform { installer in
 			EngineReport(removedAssetIDs: try installer.removeDownload(of: choice, keeping: pinned))
+		}
+	}
+
+	func updateScheduleConfig(_ config: ScheduleConfig) throws -> EngineReport {
+		try perform { installer in
+			try installer.updateScheduleConfig(config)
+			return EngineReport()
 		}
 	}
 

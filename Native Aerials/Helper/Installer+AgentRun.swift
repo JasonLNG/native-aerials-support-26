@@ -43,7 +43,7 @@ nonisolated extension Installer {
 				case .enabled:
 					reloads = refreshOwnFiles()
 				case .partial:
-					log.note("agent: Native Aerials is only partly set up; finishing the undo")
+					log.note("agent: Native Aerials is only partly set up; finishing the undo", persistent: true)
 					try disable()
 					retireSelf()
 				case .off, .foreign:
@@ -61,7 +61,7 @@ nonisolated extension Installer {
 	}
 
 	private func uninstallAsAgent() -> Int32 {
-		log.note("Native Aerials was removed; undoing its changes")
+		log.note("Native Aerials was removed; undoing its changes", persistent: true)
 		do {
 			try locked {
 				try disable()
@@ -79,7 +79,9 @@ nonisolated extension Installer {
 			return false
 		}
 		do {
-			try helper.install(from: URL(filePath: executablePath), app: app)
+			let previousBundleID = helper.record?.bundleIdentifier
+			try helper.install(from: URL(filePath: executablePath), app: app, verifyDigest: false)
+			cleanupObsoleteAgents(previousBundleID: previousBundleID)
 			return try agentJob(watching: app).write()
 		} catch {
 			log.warn("agent: could not refresh its own files: \(error.localizedDescription)")
@@ -96,7 +98,7 @@ nonisolated extension Installer {
 		process.standardError = FileHandle.nullDevice
 		do {
 			try process.run()
-			log.note("agent: the app moved; reloading the background helper so launchd watches the new place")
+			log.note("agent: the app moved; reloading the background helper so launchd watches the new place", persistent: true)
 		} catch {
 			log.warn("agent: could not start the reload: \(error.localizedDescription)")
 		}
@@ -118,7 +120,7 @@ nonisolated extension Installer {
 				let digest = SystemInfo.sha256(of: agentFile)
 				try launch.reload(agentFile)
 				try helper.recordLoadedJob(digest)
-				log.note("agent: reloaded \(agentFile.path)")
+				log.note("agent: reloaded \(agentFile.path)", persistent: true)
 			}
 		} catch {
 			log.warn("agent: could not reload \(agentFile.path): \(error.localizedDescription)")
@@ -128,7 +130,11 @@ nonisolated extension Installer {
 	}
 
 	private func retireSelf() {
+		let previousBundleID = helper.record?.bundleIdentifier
 		try? FileManager.default.removeItem(at: agentFile)
+		try? FileManager.default.removeItem(at: locations.scheduleConfigFile)
+		try? FileManager.default.removeItem(at: locations.preloginCacheDirectory)
+		cleanupObsoleteAgents(previousBundleID: previousBundleID)
 		helper.remove()
 		signal(SIGTERM, SIG_IGN)
 		launch.bootout()

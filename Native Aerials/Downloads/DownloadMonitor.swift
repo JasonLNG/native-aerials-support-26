@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum DownloadMonitor {
-	static let predicate = #"(process == "WallpaperAerialsExtension" AND subsystem == "com.apple.wallpaper" AND (category == "download" OR category == "aerial-assets")) OR (process == "WallpaperAgent" AND subsystem == "com.apple.wallpaper" AND category == "coordinator" AND eventMessage BEGINSWITH "User settings update intent")"#
+	static let predicate = #"(process == "WallpaperAerialsExtension" AND subsystem == "com.apple.wallpaper" AND (category == "download" OR category == "aerial-assets" OR category == "assets")) OR (process == "WallpaperAgent" AND subsystem == "com.apple.wallpaper" AND category == "coordinator" AND eventMessage BEGINSWITH "User settings update intent")"#
 
 	static func events() -> AsyncStream<DownloadEvent> {
 		let (stream, continuation) = AsyncStream.makeStream(of: DownloadEvent.self, bufferingPolicy: .bufferingNewest(256))
@@ -14,6 +14,21 @@ nonisolated enum DownloadMonitor {
 			reader.stop()
 		}
 		return stream
+	}
+
+	static func recentInFlightIDs(windowSeconds: Int = 180, timeout: TimeInterval = 8) -> Set<String> {
+		guard WallpaperProcesses.pid(of: "WallpaperAerialsExtension") != nil else {
+			return []
+		}
+		let result = Subprocess.runData(
+			"/usr/bin/log",
+			["show", "--last", "\(windowSeconds)s", "--style", "ndjson", "--predicate", predicate],
+			timeout: timeout
+		)
+		guard result.status == 0, !result.data.isEmpty else {
+			return []
+		}
+		return DownloadActivity.inFlightIDs(inNDJSON: result.data)
 	}
 }
 

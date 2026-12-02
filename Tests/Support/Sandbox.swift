@@ -35,7 +35,7 @@ nonisolated final class Sandbox {
 	var agentRecordFile: URL { paths.supportDirectory.appending(path: AgentHelper.recordName) }
 	var liveSpaces: Set<String> { Set((environment["NATIVE_AERIALS_SPACES"] ?? "").split(separator: ",").map(String.init)) }
 
-	init(index: [String: Any] = IndexFixture.standard(), catalog: CatalogFixture = CatalogFixture(), videos placed: [AerialVideo] = []) throws {
+	init(index: [String: Any] = IndexFixture.standard(), catalog: CatalogFixture = CatalogFixture(), videos placed: [AerialVideo] = [], mode: AerialMode = .nativeCatalog) throws {
 		let base = FileManager.default.temporaryDirectory.appending(path: "NativeAerialsTests/\(UUID().uuidString)", directoryHint: .isDirectory)
 		try FileManager.default.createDirectory(at: base.appending(path: "dry"), withIntermediateDirectories: true)
 		root = URL(filePath: try #require(SystemInfo.resolvedPath(base.path)), directoryHint: .isDirectory)
@@ -45,9 +45,10 @@ nonisolated final class Sandbox {
 		try #require(!root.path.hasPrefix(home + "/Library/") && !root.path.hasPrefix("/Applications/"), "sandbox \(root.path) is in a real system location")
 		dryRun = try DryRun.prepare(root.appending(path: "dry").path)
 		directory = dryRun.directory
-		paths = Locations(dryRun: dryRun, environment: [:])
+		paths = Locations(dryRun: dryRun, environment: ["NATIVE_AERIALS_MODE": mode.rawValue])
 		environment = [
 			"NATIVE_AERIALS_DRY_RUN": directory.path,
+			"NATIVE_AERIALS_MODE": mode.rawValue,
 			"NATIVE_AERIALS_BUNDLED": bundledCatalog.path,
 			"NATIVE_AERIALS_MANIFEST": manifest.path,
 			"NATIVE_AERIALS_VIDEOS": videos.path,
@@ -220,6 +221,10 @@ nonisolated final class Sandbox {
 	}
 
 	var state: InstallState? { InstallState.load(from: paths.stateFile) }
+
+	var scheduleState: ScheduleState? { ScheduleState.load(from: paths.scheduleStateFile) }
+
+	var scheduleConfig: ScheduleConfig? { ScheduleConfig.load(from: paths.scheduleConfigFile) }
 
 	var record: AutomaticRecord? { AutomaticRecord.load(from: paths.automaticRecordFile) }
 

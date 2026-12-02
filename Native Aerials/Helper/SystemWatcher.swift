@@ -38,7 +38,7 @@ nonisolated struct ChangeClassifier: Sendable {
 	let locations: Locations
 
 	var watchedDirectories: [String] {
-		var directories = [locations.realWallpaperRoot, locations.preferencesFile.deletingLastPathComponent(), locations.launchAgents]
+		var directories = [locations.realWallpaperRoot, locations.preferencesFile.deletingLastPathComponent(), locations.launchAgents, locations.supportDirectory]
 		if let dryRun = locations.dryRun {
 			directories.append(dryRun.directory)
 		}
@@ -51,7 +51,7 @@ nonisolated struct ChangeClassifier: Sendable {
 		let thumbnails = locations.thumbnailsDirectory.path
 		let catalogDirectories = [locations.customDirectory.path, locations.manifestDirectory.path]
 		let spaces = locations.home.appending(path: "Library/Preferences/com.apple.spaces.plist")
-		let settingsFiles = Set([locations.indexFile, locations.realIndexFile, locations.preferencesFile, spaces, AgentJob.file(in: locations.launchAgents)].map(\.path))
+		let settingsFiles = Set([locations.indexFile, locations.realIndexFile, locations.preferencesFile, spaces, locations.scheduleStateFile, locations.scheduleConfigFile, AgentJob.file(in: locations.launchAgents)].map(\.path))
 		var change: SystemChange = []
 		for path in paths {
 			if path == videos || (path.hasPrefix(videos + "/") && path.hasSuffix(".mov")) {
@@ -72,7 +72,7 @@ nonisolated struct ChangeClassifier: Sendable {
 }
 
 private nonisolated final class FileEventStream: @unchecked Sendable {
-	private let queue = DispatchQueue(label: "dev.hloth.native-aerials.file-events", qos: .utility)
+	private let queue = DispatchQueue(label: "\(AgentJob.bundleIdentifier).file-events", qos: .utility)
 	private let quietPeriod: TimeInterval
 	private let classify: @Sendable ([String]) -> SystemChange
 	private let deliver: @Sendable (SystemChange) -> Void

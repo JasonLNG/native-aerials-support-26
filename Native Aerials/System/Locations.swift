@@ -41,12 +41,23 @@ nonisolated struct DryRun: Sendable {
 	}
 }
 
+nonisolated enum AerialMode: String, Codable, Equatable, Sendable {
+	case nativeCatalog = "native"
+	case scheduledSwitch = "scheduled"
+}
+
 nonisolated struct Locations: Sendable {
 	static let extensionBundle = URL(filePath: "/System/Library/ExtensionKit/Extensions/WallpaperAerialsExtension.appex")
 	static let extensionBinary = extensionBundle.appending(path: "Contents/MacOS/WallpaperAerialsExtension")
 	static let extensionResources = extensionBundle.appending(path: "Contents/Resources", directoryHint: .isDirectory)
+	static let legacyAssetsResources = URL(filePath: "/System/Library/PrivateFrameworks/WallpaperAerialAssets.framework/Versions/A/Resources", directoryHint: .isDirectory)
 	static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension")!
 	static let dateTimeSettingsURL = URL(string: "x-apple.systempreferences:com.apple.Date-Time-Settings.extension")!
+
+	static var systemBundledCatalog: URL {
+		let candidates = [extensionResources, legacyAssetsResources].map { $0.appending(path: "entries.json") }
+		return candidates.first { FileManager.default.fileExists(atPath: $0.path) } ?? candidates[0]
+	}
 
 	let dryRun: DryRun?
 	let home: URL
@@ -67,12 +78,12 @@ nonisolated struct Locations: Sendable {
 		self.dryRun = dryRun
 		self.home = home
 		self.environment = environment
+		let fixture = { (key: String) in environment[key].flatMap { $0.isEmpty ? nil : $0 } }
 		realWallpaperRoot = realRoot
 		wallpaperRoot = dryRun?.root ?? realRoot
 		launchAgents = dryRun?.launchAgents ?? home.appending(path: "Library/LaunchAgents", directoryHint: .isDirectory)
-		let fixture = { (key: String) in environment[key].flatMap { $0.isEmpty ? nil : $0 } }
 		bundledCatalog = fixture("NATIVE_AERIALS_BUNDLED").map { URL(filePath: $0) }
-			?? Self.extensionResources.appending(path: "entries.json")
+			?? Self.systemBundledCatalog
 		downloadedCatalog = fixture("NATIVE_AERIALS_MANIFEST").map { URL(filePath: $0) }
 			?? realRoot.appending(path: "aerials/manifest/entries.json")
 		videosDirectory = fixture("NATIVE_AERIALS_VIDEOS").map { URL(filePath: SystemInfo.resolvedPath($0) ?? $0, directoryHint: .isDirectory) }
@@ -81,6 +92,16 @@ nonisolated struct Locations: Sendable {
 		applicationFolders = dryRun == nil
 			? SystemInfo.applicationFolders(home: home)
 			: fixture("NATIVE_AERIALS_APPLICATIONS").map { $0.split(separator: ":").map(String.init) }
+	}
+
+	var mode: AerialMode {
+		if let override = environment["NATIVE_AERIALS_MODE"].flatMap(AerialMode.init(rawValue:)) {
+			return override
+		}
+		if ScheduleConfig.load(from: scheduleConfigFile)?.kind == .fixed {
+			return .scheduledSwitch
+		}
+		return SystemInfo.missingHook == nil ? .nativeCatalog : .scheduledSwitch
 	}
 
 	var catalogTarget: String { realWallpaperRoot.appending(path: "aerials/custom/entries.json").path }
@@ -100,11 +121,38 @@ nonisolated struct Locations: Sendable {
 		dryRun?.supportDirectory ?? home.appending(path: "Library/Application Support/Native Aerials", directoryHint: .isDirectory)
 	}
 	var automaticRecordFile: URL { supportDirectory.appending(path: "automatic-choices.json") }
+	var scheduleStateFile: URL { supportDirectory.appending(path: "schedule.json") }
+	var scheduleConfigFile: URL { supportDirectory.appending(path: "schedule-config.json") }
+	var preloginCacheDirectory: URL { supportDirectory.appending(path: "prelogin-cache", directoryHint: .isDirectory) }
+	var preloginWallpapersDirectory: URL {
+		dryRun?.directory.appending(path: "var-db-Wallpapers", directoryHint: .isDirectory)
+			?? URL(filePath: "/var/db/Wallpapers", directoryHint: .isDirectory)
+	}
 	var lockFile: URL {
-		dryRun?.lockFile ?? SystemInfo.userTemporaryDirectory.appending(path: "dev.hloth.native-aerials.lock")
+		dryRun?.lockFile ?? SystemInfo.userTemporaryDirectory.appending(path: "\(AgentJob.bundleIdentifier).lock")
 	}
 	var downloadActivityFile: URL {
-		dryRun?.downloadActivityFile ?? SystemInfo.userTemporaryDirectory.appending(path: "dev.hloth.native-aerials.downloads")
+		dryRun?.downloadActivityFile ?? SystemInfo.userTemporaryDirectory.appending(path: "\(AgentJob.bundleIdentifier).downloads")
+	}
+
+	var now: Date {
+		environment["NATIVE_AERIALS_NOW"].flatMap(TimeInterval.init).map(Date.init(timeIntervalSince1970:)) ?? .now
+	}
+
+	var timeZone: TimeZone {
+		if let value = environment["NATIVE_AERIALS_TIMEZONE"], !value.isEmpty {
+			if let named = TimeZone(identifier: value) {
+				return named
+			}
+			if let seconds = Int(value), let offset = TimeZone(secondsFromGMT: seconds) {
+				return offset
+			}
+		}
+		return .current
+	}
+
+	var solarCoordinates: SolarCoordinates {
+		environment["NATIVE_AERIALS_COORDINATES"].flatMap(SolarCoordinates.parse) ?? SolarCoordinates.current(timeZone: timeZone, at: now)
 	}
 
 	func allowsApp(at path: String) -> Bool {
@@ -147,6 +195,8 @@ nonisolated struct Locations: Sendable {
 	}
 
 	func thumbnail(forID id: String) -> URL? {
-		[thumbnailsDirectory, Self.extensionResources].map { $0.appending(path: "\(id).png") }.first { FileManager.default.fileExists(atPath: $0.path) }
+		[thumbnailsDirectory, Self.extensionResources, Self.legacyAssetsResources]
+			.map { $0.appending(path: "\(id).png") }
+			.first { FileManager.default.fileExists(atPath: $0.path) }
 	}
 }

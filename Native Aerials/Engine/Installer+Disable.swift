@@ -2,6 +2,10 @@ import Foundation
 
 nonisolated extension Installer {
 	func disable(remembering: Bool = false) throws {
+		if isScheduledMode {
+			try disableScheduled(remembering: remembering)
+			return
+		}
 		try ensureNoDownloadInFlight()
 		let preferences = preferences
 		var ours = true
@@ -53,7 +57,7 @@ nonisolated extension Installer {
 		if choicesSettled(restoring: subcategoryIDs, selecting: choice, reviving: slots) {
 			return true
 		}
-		log.note("WallpaperAgent wrote the old choice back; rewriting it once more")
+		log.note("WallpaperAgent wrote the old choice back; rewriting it once more", persistent: true)
 		do {
 			if let staged = try store.stage(restoring: subcategoryIDs, selecting: choice, reviving: slots) {
 				try commitRestarting(staged)

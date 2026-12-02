@@ -9,6 +9,10 @@ nonisolated extension WallpaperSnapshot {
 			"selection: \(desktopChoice.map(Self.describe) ?? "none") \(selectedAssetID ?? "-")",
 			"helper: \(agent.rawValue)",
 		]
+		if mode == .scheduledSwitch {
+			lines.insert("schedule: \(scheduleConfig.cliSummary)", at: 0)
+			lines.insert("mode: \(mode.rawValue)", at: 0)
+		}
 		for set in sets {
 			lines.append("set \(set.subcategoryID) \(set.name.replacing(" ", with: "-")) merged=\(set.isMerged ? 1 : 0) apple=\(set.isMergedByApple ? 1 : 0) selected=\(set.isSelected ? 1 : 0) readiness=\(Self.describe(set.readiness)) thumbnail=\(set.thumbnail?.path ?? "none")")
 			for variant in set.variants {

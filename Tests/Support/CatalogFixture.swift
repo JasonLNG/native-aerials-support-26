@@ -4,7 +4,7 @@ nonisolated struct CatalogFixture {
 	static let landscapeCategoryID = "C0000000-0000-4000-8000-000000000001"
 	static let dynamicSubcategoryID = "D0000000-0000-4000-8000-000000000001"
 	static let fillerSubcategoryID = "F0000000-0000-4000-8000-000000000001"
-	static let systemCatalog = Locations.extensionResources.appending(path: "entries.json")
+	static let systemCatalog = Locations.systemBundledCatalog
 	static let invalidJSON = Data(#"{"a":}"#.utf8)
 	static let aurora = AerialSet(
 		slug: "aurora",

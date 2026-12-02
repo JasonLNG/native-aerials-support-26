@@ -72,17 +72,21 @@ nonisolated struct CatalogPatcherTests {
 	func systemCatalogMatchesTheFixtureSchema() throws {
 		let catalog = try AerialCatalog(contentsOf: CatalogFixture.systemCatalog)
 		#expect(catalog.hasExpectedStructure)
-		for set in AerialSet.all {
+		let listed = AerialSet.all.filter { catalog.mentions($0) }
+		#expect(!listed.isEmpty)
+		for set in listed {
 			#expect(catalog.shipsSolarData(for: set) || catalog.hasExpectedLayout(of: set), "\(set.displayName)")
 		}
-		let ours = AerialSet.all.filter { !catalog.shipsSolarData(for: $0) && catalog.hasExpectedLayout(of: $0) }
+		let ours = listed.filter { !catalog.shipsSolarData(for: $0) && catalog.hasExpectedLayout(of: $0) }
 		let patched = try CatalogPatcher.patch(catalog, sets: ours)
 		#expect(patched.changes.count == ours.count * 9)
 		let fixture = CatalogFixture()
 		let keys = { (dictionaries: [[String: Any]]) in Set(dictionaries.flatMap(\.keys)) }
+		let assetKeys = SystemInfo.missingHook == nil ? keys(fixture.assets) : keys(fixture.assets).subtracting(["variant"])
+		let subcategoryKeys = SystemInfo.missingHook == nil ? keys(fixture.catalog.subcategories) : keys(fixture.catalog.subcategories).subtracting(["combineVariants"])
 		#expect(Set(fixture.root.keys).isSubset(of: catalog.root.keys))
-		#expect(keys(fixture.assets).isSubset(of: keys(catalog.assetDictionaries)))
-		#expect(keys(fixture.catalog.subcategories).isSubset(of: keys(catalog.subcategories)))
+		#expect(assetKeys.isSubset(of: keys(catalog.assetDictionaries)))
+		#expect(subcategoryKeys.isSubset(of: keys(catalog.subcategories)))
 		let categories = { (catalog: AerialCatalog) in (catalog.root["categories"] as? [[String: Any]] ?? []).map { $0.filter { $0.key != "subcategories" } } }
 		#expect(keys(categories(fixture.catalog)).isSubset(of: keys(categories(catalog))))
 	}

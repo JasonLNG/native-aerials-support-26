@@ -65,6 +65,9 @@ nonisolated struct DownloadLogTests {
 		var fresh = DownloadLogParser()
 		let failure = #"{"eventMessage":"Completing download of: assetID(\#(Self.tahoe.night.assetID)) failed with error: NSURLErrorDomain (-1009) <private>","processID":1}"#
 		#expect(fresh.events(inNDJSONLine: Data(failure.utf8)) == [.update(assetID: Self.tahoe.night.assetID, .failed(code: -1009))])
+		let legacyFailure = #"{"eventMessage":"Completing download of: \#(Self.tahoe.night.assetID) failed with error: NSURLErrorDomain (-1009)","processID":1}"#
+		#expect(fresh.events(inNDJSONLine: Data(legacyFailure.utf8)) == [.update(assetID: Self.tahoe.night.assetID, .failed(code: -1009))])
+		#expect(DownloadMonitor.predicate.contains(#"category == "assets""#))
 		#expect(lines.events(inNDJSONLine: Data("Filtering the log data".utf8)).isEmpty)
 	}
 
@@ -84,5 +87,24 @@ nonisolated struct DownloadLogTests {
 		_ = tracker.record(.update(assetID: Self.gg.day.assetID, .progress(10)))
 		let before = tracker
 		#expect(tracker.record(.selectionChanged(AerialSelection(ids: [Self.gg.day.assetID]))) == nil && tracker == before)
+	}
+
+	@Test func detectsInFlightDownloadsFromNDJSONWindow() {
+		let morning = Self.tahoe.morning
+		let choice = Self.choice(Self.code(morning))
+		let activeLines = [
+			#"{"eventMessage":"Begin asset download for '\#(choice)': '\#(morning.assetID)'"}"#,
+			#"{"eventMessage":"Downloading (42.0%): \#(choice)"}"#,
+		].joined(separator: "\n")
+		#expect(DownloadActivity.inFlightIDs(inNDJSON: Data(activeLines.utf8)) == [morning.assetID])
+
+		let completedLines = activeLines + "\n" + [
+			#"{"eventMessage":"Completed downloading representative asset '\#(morning.assetID)'"}"#,
+			#"{"eventMessage":"Complete Download: \#(choice)"}"#,
+		].joined(separator: "\n")
+		#expect(DownloadActivity.inFlightIDs(inNDJSON: Data(completedLines.utf8)).isEmpty)
+
+		let restartedLines = activeLines + "\n" + #"{"eventMessage":"Registering for cache delete"}"#
+		#expect(DownloadActivity.inFlightIDs(inNDJSON: Data(restartedLines.utf8)).isEmpty)
 	}
 }

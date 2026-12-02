@@ -13,6 +13,15 @@ nonisolated enum SunRole: Int, CaseIterable, Sendable {
 
 	static let replacementOrder: [SunRole] = [.day, .morning, .evening, .night]
 
+	var slug: String {
+		switch self {
+		case .morning: "morning"
+		case .day: "day"
+		case .evening: "evening"
+		case .night: "night"
+		}
+	}
+
 	var position: SunPosition {
 		switch self {
 		case .morning: SunPosition(altitude: 10.593, azimuth: 90)
@@ -103,6 +112,7 @@ nonisolated struct AerialSet: Sendable, Hashable {
 	]
 
 	static let systemDefaultAssetID = "4207734D-74FE-4F92-B5E1-6EC8DEE24A15"
+	static let legacyDefaultAssetID = "4C108785-A7BA-422E-9C79-B0129F1D5550"
 	static let systemDefaultVideo = URL(filePath: "/System/Library/Wallpapers/.default/Golden Gate.mov")
 	static let allIDs = Set(all.flatMap(\.assetIDs) + all.map(\.subcategoryID))
 

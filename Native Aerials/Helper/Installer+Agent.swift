@@ -22,10 +22,20 @@ nonisolated extension Installer {
 	}
 
 	func agentJob(watching app: URL) -> AgentJob {
-		AgentJob(
+		let config = scheduleConfig
+		let interval: Int? = if !isScheduledMode {
+			nil
+		} else if config.kind == .fixed {
+			AgentJob.fixedScheduleCheckInterval
+		} else {
+			AgentJob.scheduleCheckInterval
+		}
+		return AgentJob(
 			directory: locations.launchAgents,
 			helper: helper.executable,
-			watchedPaths: [app.path, locations.videosDirectory.path, locations.manifestDirectory.path]
+			watchedPaths: [app.path, locations.videosDirectory.path, locations.manifestDirectory.path],
+			startInterval: interval,
+			calendarTimes: isScheduledMode && config.kind == .fixed ? config.fixed.entries.map(\.time) : []
 		)
 	}
 
@@ -37,11 +47,13 @@ nonisolated extension Installer {
 			)
 			return
 		}
+		let previousBundleID = helper.record?.bundleIdentifier
 		try helper.install(from: URL(filePath: executablePath), app: app)
+		cleanupObsoleteAgents(previousBundleID: previousBundleID)
 		let job = agentJob(watching: app)
 		let digest = try job.digest()
 		if try job.write() || !launch.isLoaded || helper.record?.loadedJobDigest != digest {
-			log.note("background helper: \(job.file.path)")
+			log.note("background helper: \(job.file.path)", persistent: true)
 			try launch.reload(job.file)
 			try helper.recordLoadedJob(digest)
 		}
@@ -57,11 +69,12 @@ nonisolated extension Installer {
 	}
 
 	func removeAgent() {
+		let previousBundleID = helper.record?.bundleIdentifier
 		let existed = isAgentInstalled
 		do {
 			if existed {
 				try FileManager.default.removeItem(at: agentFile)
-				log.note("removed the background helper \(agentFile.path)")
+				log.note("removed the background helper \(agentFile.path)", persistent: true)
 			}
 		} catch {
 			log.warn(
@@ -72,7 +85,33 @@ nonisolated extension Installer {
 		if existed || launch.isLoaded {
 			launch.bootout()
 		}
+		cleanupObsoleteAgents(previousBundleID: previousBundleID)
 		helper.remove()
+	}
+
+	func cleanupObsoleteAgents(previousBundleID: String?) {
+		let candidates = [previousBundleID, AgentJob.defaultBundleIdentifier].compactMap { $0 }
+		var seen = Set<String>([AgentJob.bundleIdentifier])
+		for bundleID in candidates where !bundleID.isEmpty && seen.insert(bundleID).inserted {
+			let oldLabel = "\(bundleID).agent"
+			let oldFile = AgentJob.file(in: locations.launchAgents, label: oldLabel)
+			let oldLaunch = LaunchControl(label: oldLabel, dryRun: locations.dryRun)
+			let existed = FileManager.default.fileExists(atPath: oldFile.path)
+			guard existed || oldLaunch.isLoaded else {
+				continue
+			}
+			if existed {
+				do {
+					try FileManager.default.removeItem(at: oldFile)
+					log.note("removed superseded background helper \(oldFile.path)", persistent: true)
+				} catch {
+					log.warn("could not remove superseded background helper \(oldFile.path): \(error.localizedDescription)")
+				}
+			}
+			if existed || oldLaunch.isLoaded {
+				oldLaunch.bootout()
+			}
+		}
 	}
 
 	var hasArtifactsToUpgrade: Bool {

@@ -8,11 +8,14 @@ struct ContentView: View {
 		AerialsPanel(
 			rows: model.state.rows,
 			isLoaded: model.state.isLoaded,
+			isWorking: model.state.isWorking,
+			scheduleConfig: model.state.scheduleConfig,
 			images: model.thumbnails.images,
 			footnote: model.state.footnote,
 			choose: { model.choose($0) },
 			chooseMerged: { model.chooseMerged($0) },
 			remove: { model.removeDownload($0) },
+			updateSchedule: { model.updateSchedule($0) },
 			open: { model.open($0) }
 		)
 		.toolbar {

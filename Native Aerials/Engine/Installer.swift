@@ -58,6 +58,9 @@ nonisolated struct Installer {
 	}
 
 	func installation() -> Installation {
+		if isScheduledMode {
+			return scheduledInstallation()
+		}
 		let override = preferences.overridePath
 		let hasCatalog = FileManager.default.fileExists(atPath: locations.catalogFile.path)
 		let pointsAtOurs = override == locations.catalogTarget
@@ -80,7 +83,7 @@ nonisolated struct Installer {
 				summary: "This Mac has no aerial wallpaper catalog."
 			)
 		}
-		if let hook = SystemInfo.missingHook {
+		if !isScheduledMode, let hook = SystemInfo.missingHook {
 			log.warnOnce("this macOS build's wallpaper extension has no '\(hook)' string; Native Aerials may not work here")
 		}
 	}
@@ -100,9 +103,20 @@ nonisolated struct Installer {
 		downloadedCatalogInUse() ?? AerialCatalog.loadIfValid(locations.bundledCatalog)
 	}
 
-	// WallpaperAerialsExtension ignores a downloaded catalog that lacks the default aerial, such as one left over from macOS 26.
+	// WallpaperAerialsExtension ignores a downloaded catalog that lacks the default aerial, such as one left over from an older macOS.
 	private func downloadedCatalogInUse() -> AerialCatalog? {
-		AerialCatalog.loadIfValid(locations.downloadedCatalog).flatMap { $0.contains(assetID: AerialSet.systemDefaultAssetID) ? $0 : nil }
+		let required = requiredDefaultAssetID()
+		return AerialCatalog.loadIfValid(locations.downloadedCatalog).flatMap { $0.contains(assetID: required) ? $0 : nil }
+	}
+
+	private func requiredDefaultAssetID() -> String {
+		if let bundled = AerialCatalog.loadIfValid(locations.bundledCatalog),
+			!bundled.contains(assetID: AerialSet.systemDefaultAssetID),
+			bundled.contains(assetID: AerialSet.legacyDefaultAssetID)
+		{
+			return AerialSet.legacyDefaultAssetID
+		}
+		return AerialSet.systemDefaultAssetID
 	}
 
 	private func appleSolarSets(in source: AerialCatalog?) -> Set<AerialSet> {

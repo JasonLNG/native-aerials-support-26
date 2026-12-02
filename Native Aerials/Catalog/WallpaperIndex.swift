@@ -1,5 +1,11 @@
 import Foundation
 
+nonisolated enum DesktopChoiceState: Equatable, Sendable {
+	case aerial(String)
+	case nonAerial
+	case unreadable
+}
+
 nonisolated struct WallpaperIndex {
 	static let aerialsProvider = "com.apple.wallpaper.choice.aerials"
 	static let nullValue = "$null"
@@ -17,12 +23,28 @@ nonisolated struct WallpaperIndex {
 		Set(root.keys).isSubset(of: Self.knownRootKeys) && !desktopPartsMostSpecificFirst().isEmpty
 	}
 
-	var currentDesktopAssetID: String? {
+	var currentDesktopState: DesktopChoiceState {
 		if let all = root["AllSpacesAndDisplays"] as? [String: Any], let key = Self.desktopKey(of: all), let part = all[key] as? [String: Any] {
-			return Self.assetID(ofPart: part)
+			return Self.assetID(ofPart: part).map(DesktopChoiceState.aerial) ?? .nonAerial
 		}
-		let latest = desktopPartsMostSpecificFirst().max { Self.lastUse($0) < Self.lastUse($1) }
-		return latest.flatMap(Self.assetID(ofPart:))
+		guard let latest = desktopPartsMostSpecificFirst().max(by: { Self.lastUse($0) < Self.lastUse($1) }) else {
+			return .unreadable
+		}
+		return Self.assetID(ofPart: latest).map(DesktopChoiceState.aerial) ?? .nonAerial
+	}
+
+	var currentDesktopAssetID: String? {
+		if case .aerial(let id) = currentDesktopState { id } else { nil }
+	}
+
+	var usesLinkedDesktopAndScreenSaver: Bool {
+		if let all = root["AllSpacesAndDisplays"] as? [String: Any], let type = all["Type"] as? String {
+			return type == "linked"
+		}
+		if let systemDefault = root["SystemDefault"] as? [String: Any], let type = systemDefault["Type"] as? String {
+			return type == "linked"
+		}
+		return true
 	}
 
 	var choiceAssetIDs: Set<String> {

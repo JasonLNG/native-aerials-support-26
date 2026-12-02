@@ -7,6 +7,9 @@ nonisolated struct EnableOutcome: Sendable {
 
 nonisolated extension Installer {
 	func enable(opensSettings: Bool = true) throws -> EnableOutcome {
+		if isScheduledMode {
+			return try enableScheduled(opensSettings: opensSettings)
+		}
 		guard !needsMoveToApplications else {
 			let folders = locations.applicationFolders?.joined(separator: " or ") ?? "the Applications folder"
 			throw InstallerError("Native Aerials runs from \(executablePath); it turns on only from \(folders), so move it there and open it again. Nothing was changed.", summary: Self.moveNotice)
@@ -135,14 +138,14 @@ nonisolated extension Installer {
 
 	func logReplacements(_ staged: StagedChoices?) {
 		for replacement in staged?.replacements ?? [] {
-			log.note("saved wallpaper choice: \(AerialSet.displayName(forAssetID: replacement.from)) -> \(replacement.to)")
+			log.note("saved wallpaper choice: \(AerialSet.displayName(forAssetID: replacement.from)) -> \(replacement.to)", persistent: true)
 		}
 		var revived = Set<[String]>()
 		for slot in staged?.revived ?? [] where revived.insert([slot.video, slot.automatic]).inserted {
-			log.note("saved wallpaper choice: \(AerialSet.displayName(forAssetID: slot.video)) -> \(AerialSet.displayName(forAssetID: slot.automatic)) again, as before turning off")
+			log.note("saved wallpaper choice: \(AerialSet.displayName(forAssetID: slot.video)) -> \(AerialSet.displayName(forAssetID: slot.automatic)) again, as before turning off", persistent: true)
 		}
 		if let selection = staged?.selection, let painted = staged?.painted, painted > 0 {
-			log.note("wallpaper: \(selection) on \(painted) desktop\(painted == 1 ? "" : "s")")
+			log.note("wallpaper: \(selection) on \(painted) desktop\(painted == 1 ? "" : "s")", persistent: true)
 		}
 	}
 }

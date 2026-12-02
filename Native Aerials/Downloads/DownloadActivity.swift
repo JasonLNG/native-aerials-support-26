@@ -22,4 +22,15 @@ nonisolated enum DownloadActivity {
 		}
 		return Set(text.split(whereSeparator: \.isNewline).map(String.init))
 	}
+
+	static func inFlightIDs(inNDJSON data: Data, now: Date = .now) -> Set<String> {
+		var parser = DownloadLogParser()
+		var tracker = DownloadTracker()
+		for line in data.split(separator: 0x0A) where !line.isEmpty {
+			for event in parser.events(inNDJSONLine: Data(line)) {
+				_ = tracker.record(event, now: now)
+			}
+		}
+		return tracker.inFlightIDs
+	}
 }

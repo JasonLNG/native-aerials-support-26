@@ -3,11 +3,14 @@ import SwiftUI
 struct AerialsPanel: View {
 	let rows: [SetRow]
 	let isLoaded: Bool
+	let isWorking: Bool
+	let scheduleConfig: ScheduleConfig
 	let images: [String: CGImage]
 	let footnote: Footnote?
 	let choose: (TileItem) -> Void
 	let chooseMerged: (SetRow) -> Void
 	let remove: (AerialChoice) -> Void
+	let updateSchedule: (ScheduleConfig) -> Void
 	let open: (SettingsPane) -> Void
 
 	@State private var shownFootnote: Footnote?
@@ -23,6 +26,9 @@ struct AerialsPanel: View {
 			}
 			.id(isLoaded)
 			.opacity(isLoaded ? 1 : 0)
+			if isLoaded {
+				ScheduleControlsView(config: scheduleConfig, isDisabled: isWorking, update: updateSchedule)
+			}
 			if let shownFootnote {
 				FootnoteView(footnote: shownFootnote, open: open)
 					.transition(.opacity.animation(Self.fade))

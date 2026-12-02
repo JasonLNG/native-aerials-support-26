@@ -29,11 +29,18 @@ nonisolated extension PanelState {
 		if snapshot.needsMoveToApplications {
 			return Footnote(text: Installer.moveNotice, tone: .warning)
 		}
-		if isOn && snapshot.automaticTimeZone == false {
+		if isOn && snapshot.scheduleConfig.kind == .sun && snapshot.automaticTimeZone == false {
 			return Footnote(text: "Turn on “Set time zone automatically” so the sun times match where you are.", action: .dateTime)
 		}
 		if let directory = snapshot.dryRunDirectory {
 			return Footnote(text: "Dry run: changes go to \(directory).")
+		}
+		if isOn && snapshot.mode == .scheduledSwitch {
+			if snapshot.scheduleConfig.kind == .fixed {
+				let fixed = snapshot.scheduleConfig.fixed
+				return Footnote(text: "Switches at \(fixed.morning.formatted), \(fixed.day.formatted), \(fixed.evening.formatted), and \(fixed.night.formatted).")
+			}
+			return Footnote(text: "Switches your wallpaper automatically with the sun.")
 		}
 		return nil
 	}

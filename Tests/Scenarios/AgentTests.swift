@@ -263,4 +263,24 @@ nonisolated struct AgentTests {
 		#expect(!sandbox.exists(sandbox.paths.customDirectory) && !sandbox.exists(sandbox.agentFile) && !sandbox.exists(sandbox.paths.supportDirectory))
 		#expect(sandbox.rawActions.last == sandbox.ownBootout)
 	}
+
+	@Test func removesSupersededLegacyLaunchAgentOnInstall() async throws {
+		let sandbox = try Sandbox(index: IndexFixture.combined, videos: AerialSet.all.flatMap(\.videos))
+		guard AgentJob.bundleIdentifier != AgentJob.defaultBundleIdentifier else {
+			return
+		}
+		let legacyLabel = "\(AgentJob.defaultBundleIdentifier).agent"
+		let legacyPlist = AgentJob.file(in: sandbox.paths.launchAgents, label: legacyLabel)
+		let legacyLoaded = sandbox.dryRun.loadedJobs.appending(path: legacyLabel)
+		try FileManager.default.createDirectory(at: sandbox.paths.launchAgents, withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(at: sandbox.dryRun.loadedJobs, withIntermediateDirectories: true)
+		try Data("legacy".utf8).write(to: legacyPlist)
+		try Data(legacyPlist.path.utf8).write(to: legacyLoaded)
+
+		let enable = try await sandbox.run("enable")
+		#expect(enable.status == 0, "\(enable.error)")
+		#expect(!sandbox.exists(legacyPlist) && !sandbox.exists(legacyLoaded))
+		#expect(sandbox.exists(sandbox.agentFile))
+		#expect(sandbox.actions.contains("bootout \(legacyLabel)"))
+	}
 }

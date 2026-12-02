@@ -11,7 +11,8 @@ nonisolated extension Installer {
 				summary: "An aerial shuffle is in use as a wallpaper, so the download of \(choice) was kept."
 			)
 		}
-		let protected = AerialSet.addingVideos(ofSetsIn: pinned.union(index?.choiceAssetIDs ?? []))
+		let activeScheduled: Set<String> = if isScheduledMode, let id = scheduleState?.activeSetID { [id] } else { [] }
+		let protected = AerialSet.addingVideos(ofSetsIn: pinned.union(index?.choiceAssetIDs ?? []).union(activeScheduled))
 		guard !protected.contains(choice.assetID), !targets.contains(where: protected.contains) else {
 			throw InstallerError(
 				"\(choice) is a saved wallpaper choice, so its download was kept",

@@ -7,6 +7,13 @@ nonisolated struct SelectOutcome: Sendable, Equatable {
 
 nonisolated extension Installer {
 	func select(_ choice: AerialChoice) throws -> SelectOutcome {
+		if isScheduledMode {
+			return try selectScheduled(choice)
+		}
+		return try selectNative(choice)
+	}
+
+	func selectNative(_ choice: AerialChoice) throws -> SelectOutcome {
 		try checkSelectable(choice)
 		try ensureNoDownloadInFlight()
 		guard store.hasIndex else {

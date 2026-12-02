@@ -46,6 +46,8 @@ nonisolated struct SetSnapshot: Identifiable, Equatable, Sendable {
 }
 
 nonisolated struct WallpaperSnapshot: Equatable, Sendable {
+	var mode: AerialMode = .nativeCatalog
+	var scheduleConfig: ScheduleConfig = .default
 	var isOn: Bool
 	var needsRepair: Bool
 	var availability: Availability
@@ -75,15 +77,44 @@ nonisolated struct WallpaperSnapshot: Equatable, Sendable {
 		let plan = installer.mergePlan()
 		let index = try? installer.store.readIndex()
 		let desktopChoiceID = index?.inUse(spaces: installer.locations.desktopSpaceIDs, includingRecent: false).currentDesktopAssetID
-		desktopChoice = desktopChoiceID.flatMap(AerialChoice.init(identifier:))
-		let selected = Self.onScreenAssetID(saved: desktopChoiceID, locations: installer.locations)
-		let merged = installation == .enabled ? installer.installedCatalog()?.combinedSets ?? [] : AerialSet.all.filter(plan.sourceCombines)
+		let scheduledState = installer.isScheduledMode && installation == .enabled ? installer.scheduleState : nil
+		let scheduledActiveSetID: String? = if let scheduledState,
+			let activeSetID = scheduledState.activeSetID,
+			scheduledState.combines(subcategoryID: activeSetID),
+			let desktopChoiceID,
+			desktopChoiceID == scheduledState.activeVideoID
+		{
+			activeSetID
+		} else {
+			nil
+		}
+		let selected: String?
+		if let scheduledActiveSetID {
+			desktopChoice = .automatic(scheduledActiveSetID)
+			selected = scheduledActiveSetID
+		} else {
+			desktopChoice = desktopChoiceID.flatMap(AerialChoice.init(identifier:))
+			selected = Self.onScreenAssetID(saved: desktopChoiceID, locations: installer.locations)
+		}
+		let merged: [AerialSet] = if installer.isScheduledMode {
+			scheduledState?.sets ?? []
+		} else if installation == .enabled {
+			installer.installedCatalog()?.combinedSets ?? []
+		} else {
+			AerialSet.all.filter(plan.sourceCombines)
+		}
+		mode = installer.locations.mode
+		scheduleConfig = installer.scheduleConfig
 		isOn = installation == .enabled
 		needsRepair = installation == .partial
 		availability = Self.availability(installer, plan: plan, installation: installation)
 		selectedAssetID = selected
 		let inUse = index?.inUse(spaces: installer.locations.liveSpaceIDs, includingRecent: true)
-		savedAssetIDs = inUse?.choiceAssetIDs ?? []
+		var saved = inUse?.choiceAssetIDs ?? []
+		if let scheduledActiveSetID {
+			saved.insert(scheduledActiveSetID)
+		}
+		savedAssetIDs = saved
 		shufflesAerials = inUse?.shufflesAerials(categoryIDs: plan.source?.categoryIDs ?? []) ?? false
 		sets = plan.listedSets.map { set in
 			let variants = set.videos.map { video in
